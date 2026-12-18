@@ -1,0 +1,24 @@
+name: miniwebutilities
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        UID: ${MWU_UID:-1000}
+        GID: ${MWU_GID:-1000}
+    image: miniwebutilities-dev:latest
+    working_dir: /work
+    volumes:
+      - .:/work
+      - mwu-node-modules:/work/node_modules
+    ports:
+      - "${PORT:-4173}:4173"
+      - "${DEV_PORT:-5173}:5173"
+    environment:
+      BASE_PATH: ${BASE_PATH:-/}
+      SITE_URL: ${SITE_URL:-https://tuananhms.github.io}
+
+volumes:
+  mwu-node-modules:

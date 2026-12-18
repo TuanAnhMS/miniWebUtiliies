@@ -1,0 +1,17 @@
+{
+  "name": "MiniWebUtilities — Free Local-First Web Tools",
+  "short_name": "MiniWebUtils",
+  "description": "Free, bright, 100% browser-only utility tools: Microphone Tester, Audio FFT Spectrum Analyzer, JSON Toolbox, CSV/Excel Converter, FFmpeg Builder.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f9fc",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

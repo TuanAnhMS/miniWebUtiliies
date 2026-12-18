@@ -1,26 +1,22 @@
 # MiniWebUtilities
 
-Free, fast, **100% browser-only** web utility tools — zero backend, zero file uploads, zero login, zero ads.
+Free, bright, fast, **100% browser-only** React + TypeScript mini web utility tools — zero backend, zero file uploads, zero login, PWA-ready for Mobile & Desktop, and Tauri 2 compatible for Linux/Mobile native builds.
 
-## Features
-- **100% Local-First:** Every tool runs strictly in your browser using Web APIs (Web Audio API, Canvas, Clipboard, Blob).
-- **Short Full-Path URLs (Zero `#` Fragments):** Clean routes like `/mic/`, `/fft/`, `/json/`, `/csv/`, `/ffmpeg/` with static prerendered HTML.
-- **12-Language Global SEO:** Pre-rendered static HTML pages, `hreflang` cross-links, localized JSON-LD (`WebApplication` + `FAQPage`), and multilingual `sitemap.xml` across English, Vietnamese, Spanish, Chinese, Japanese, Korean, French, German, Portuguese, Hindi, Indonesian, and Arabic (RTL).
-- **Voluntary Support:** Tasteful **Buy Me a Coffee** button & banner on every page (configured centrally in `src/config.ts`).
+## Highlights
+- **Modern Bright Light-First UI/UX** (with instant dark-mode toggle).
+- **100% Local-First + PWA:** Runs offline and locally in your browser; zero server uploads.
+- **Short Full-Path URLs (Zero `#` Fragments):** `/mic/`, `/fft/`, `/json/`, `/csv/`, `/ffmpeg/` + localized paths `/vi/mic/`, `/ja/json/`, etc.
+- **12-Language Static SEO Prerendering:** Pre-rendered static HTML for every tool × 12 languages, full `hreflang` cross-links, localized JSON-LD (`WebApplication` + `FAQPage`), `sitemap.xml`, and `robots.txt`.
+- **Buy Me a Coffee on Every Page:** Header button + inline gratitude banner configured centrally in `src/config.ts`.
 
-## Wave 1 Live Tools
-- `/mic/` — Online Microphone Tester (RMS/Peak dBFS, clipping detector, waveform, 5s local test recording)
-- `/fft/` — Audio Spectrum Analyzer (Real-time FFT, waterfall spectrogram, peak Hz/note, PNG export)
-- `/json/` — JSON Toolbox (Format, validate, minify, sort keys, Diff, JSON → YAML/CSV/XML)
-- `/csv/` — CSV & Excel Converter (Auto-delimiter, European decimal fix, table preview, JSON/CSV/Excel export)
-- `/ffmpeg/` — FFmpeg Command Builder (Compress, trim, resize, extract audio, GIF, mute)
-
-## Development & Build
+## Docker-First Workflow (Nothing Needed on Host)
 ```bash
-npm install
-npm run dev       # local dev server
-npm run build     # production build + 12-language static prerender (for custom domain / root /)
-npm run build:gh  # production build for GitHub Pages (/miniWebUtiliies/)
+make image     # Build miniwebutilities-dev:latest (Node 22)
+make deps      # Install npm packages inside Docker
+make build     # Typecheck + Vite build + 12-language SEO prerender inside Docker
+make build-gh  # Build for GitHub Pages (/miniWebUtiliies/) inside Docker
+make preview   # Serve built dist/ inside Docker at http://localhost:4173
+make dev       # Live Vite dev server inside Docker at http://localhost:5173
 ```
 
 See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for the full 30-tool roadmap.
