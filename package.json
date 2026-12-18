@@ -1,0 +1,18 @@
+{
+  "name": "mini-web-utilities",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Free, fast, 100% browser-only mini web utility tools — zero uploads, zero backend, multilingual SEO.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
+    "build:gh": "BASE_PATH=/miniWebUtiliies/ tsc --noEmit && BASE_PATH=/miniWebUtiliies/ vite build && node scripts/prerender.mjs --base=/miniWebUtiliies/ --site=https://tuananhms.github.io",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}
