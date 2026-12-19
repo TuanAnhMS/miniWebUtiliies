@@ -16,6 +16,14 @@ interface ProbeDevice {
   attrs?: Record<string, string>;
 }
 
+interface FsVolume {
+  mount: string;
+  device: string;
+  usedPct: number;
+  usedText: string;
+  totalText: string;
+}
+
 interface Snapshot {
   kernel: string;
   os: string;
@@ -28,6 +36,7 @@ interface Snapshot {
   coreUtils: number[];
   fans: { label: string; rpm: number | null; pwm: number | null }[];
   temps: { label: string; celsius: number }[];
+  volumes: FsVolume[];
 }
 
 interface PlatformProfile {
@@ -35,6 +44,7 @@ interface PlatformProfile {
   name: string;
   panelTitle: string;
   fanSource: string;
+  diskSource: string;
   probeCmd: string;
   probeHint: string;
 }
@@ -43,34 +53,38 @@ const PROFILES: Record<PlatformId, PlatformProfile> = {
   linux: {
     id: 'linux',
     name: 'Linux',
-    panelTitle: 'Linux Hardware & Kernel Monitor',
+    panelTitle: 'Linux Hardware, Disks & Kernel Monitor',
     fanSource: 'hwmon · NVML (Read-Only)',
-    probeCmd: 'tadashboard-probe --json --samples 2  # or: uname -r && sensors && nvidia-smi --query-gpu=name,temperature.gpu,fan.speed,utilization.gpu --format=csv',
-    probeHint: 'Paste output from tadashboard-probe --json, sensors, or nvidia-smi to populate live Linux kernel, per-core CPU, temperatures, and read-only Fan RPM/PWM.',
+    diskSource: 'df · /proc/diskstats (Read-Only)',
+    probeCmd: 'tadashboard-probe --json --samples 2  # or: uname -r && df -h --output=source,size,used,pcent,target -x tmpfs -x devtmpfs && sensors && nvidia-smi --query-gpu=name,temperature.gpu,fan.speed,utilization.gpu --format=csv',
+    probeHint: 'Paste output from tadashboard-probe --json or the Linux command above to populate Disks/Partitions, Kernel, Temperatures, and Read-Only Fan RPM/PWM.',
   },
   windows: {
     id: 'windows',
     name: 'Windows',
-    panelTitle: 'Windows Task & Hardware Monitor',
+    panelTitle: 'Windows Task, Disk & Hardware Monitor',
     fanSource: 'WMI · NVML (Read-Only)',
-    probeCmd: 'Get-CimInstance Win32_OperatingSystem | Select Caption,Version; Get-CimInstance Win32_Processor | Select Name,LoadPercentage; nvidia-smi --query-gpu=name,temperature.gpu,fan.speed,utilization.gpu --format=csv',
-    probeHint: 'Run in PowerShell and paste the output to view Windows build, CPU model, GPU temperature, and read-only Fan speed.',
+    diskSource: 'Windows Volumes (Read-Only)',
+    probeCmd: 'Get-Volume | Where-Object DriveLetter | Select DriveLetter,SizeRemaining,Size; Get-CimInstance Win32_Processor | Select Name,LoadPercentage; nvidia-smi --query-gpu=name,temperature.gpu,fan.speed,utilization.gpu --format=csv',
+    probeHint: 'Run in PowerShell and paste the output to view Windows drives, CPU load, GPU temperature, and Read-Only Fan speed.',
   },
   macos: {
     id: 'macos',
     name: 'macOS',
-    panelTitle: 'macOS Activity & Hardware Monitor',
+    panelTitle: 'macOS Activity, Storage & Hardware Monitor',
     fanSource: 'SMC · IOKit (Read-Only)',
-    probeCmd: 'uname -sr && sw_vers && sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize',
-    probeHint: 'Run in Terminal and paste output to view Darwin kernel, macOS version, Apple Silicon/Intel CPU, and memory.',
+    diskSource: 'APFS Volumes · df (Read-Only)',
+    probeCmd: 'uname -sr && sw_vers && df -h / && sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize',
+    probeHint: 'Run in Terminal and paste output to view APFS storage usage, Darwin kernel, macOS version, and Apple Silicon/Intel CPU.',
   },
   android: {
     id: 'android',
     name: 'Android',
-    panelTitle: 'Android Device & Thermal Monitor',
+    panelTitle: 'Android Device, Storage & Thermal Monitor',
     fanSource: 'Thermal Zones (Read-Only)',
-    probeCmd: 'uname -r && getprop ro.product.model && getprop ro.build.version.release && cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -n 6',
-    probeHint: 'Run in Termux or ADB and paste output to inspect Android kernel, model, and thermal zones.',
+    diskSource: 'Internal Storage · df (Read-Only)',
+    probeCmd: 'uname -r && df -h /data /storage/emulated 2>/dev/null && getprop ro.product.model && cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -n 6',
+    probeHint: 'Run in Termux or ADB and paste output to inspect Android storage partitions, kernel, and thermal zones.',
   },
 };
 
@@ -89,31 +103,50 @@ function heatColor(pct: number): string {
   return '#10b981';
 }
 
-function Gauge({ value, tone }: { value: number | null; tone: 'cpu' | 'gpu' | 'mem' | 'ok' }) {
-  const r = 34;
+function Gauge({ value, label, tone }: { value: number | null; label: string; tone: 'cpu' | 'gpu' | 'mem' | 'ok' }) {
+  const r = 36;
   const circ = 2 * Math.PI * r;
-  const arc = circ * 0.75; // 270° instrument arc like TADashboard
+  const arc = circ * 0.75;
   const pct = value === null ? 0 : Math.max(0, Math.min(100, value));
   const filled = (pct / 100) * arc;
   return (
-    <svg className="tad-gauge" viewBox="0 0 86 86" aria-hidden="true">
-      <circle
-        cx="43"
-        cy="43"
-        r={r}
-        className="tad-gauge-track"
-        strokeDasharray={`${arc} ${circ}`}
-        transform="rotate(135 43 43)"
-      />
-      <circle
-        cx="43"
-        cy="43"
-        r={r}
-        className={`tad-gauge-fill tad-tone-${tone}`}
-        strokeDasharray={`${filled} ${circ}`}
-        transform="rotate(135 43 43)"
-      />
-    </svg>
+    <div className="tad-gauge-wrap">
+      <svg className="tad-gauge" viewBox="0 0 92 92" aria-hidden="true">
+        <circle cx="46" cy="46" r={r} className="tad-gauge-track" strokeDasharray={`${arc} ${circ}`} transform="rotate(135 46 46)" />
+        <circle cx="46" cy="46" r={r} className={`tad-gauge-fill tad-tone-${tone}`} strokeDasharray={`${filled} ${circ}`} transform="rotate(135 46 46)" />
+      </svg>
+      <span className="tad-gauge-center">{label}</span>
+    </div>
+  );
+}
+
+function StorageDonut({ pct, caption }: { pct: number; caption: string }) {
+  const r = 52;
+  const circ = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const filled = (clamped / 100) * circ;
+  const stroke = clamped >= 90 ? '#ef4444' : clamped >= 75 ? '#f59e0b' : '#0284c7';
+  return (
+    <div className="tad-donut-wrap">
+      <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+        <circle cx="70" cy="70" r={r} fill="none" stroke="var(--line)" strokeWidth="14" />
+        <circle
+          cx="70"
+          cy="70"
+          r={r}
+          fill="none"
+          stroke={stroke}
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeDasharray={`${filled} ${circ}`}
+          transform="rotate(-90 70 70)"
+        />
+      </svg>
+      <div className="tad-donut-center">
+        <strong>{Math.round(clamped)}%</strong>
+        <span>{caption}</span>
+      </div>
+    </div>
   );
 }
 
@@ -158,11 +191,15 @@ function parseSnapshot(raw: string): Snapshot | null {
       const coreUtils: number[] = [];
       const fansMap = new Map<string, { label: string; rpm: number | null; pwm: number | null }>();
       const temps: { label: string; celsius: number }[] = [];
+      const fsMap = new Map<string, { mount: string; device: string; used?: number; total?: number; pct?: number }>();
 
       for (const d of devices) {
         if (d.category === 'cpu' && d.attrs?.model) cpuModel = d.attrs.model;
         if (d.attrs?.kernel) kernel = d.attrs.kernel;
         if (d.attrs?.os) os = d.attrs.os;
+        if (d.category === 'filesystem' || d.id.includes(':fs:')) {
+          fsMap.set(d.id, { mount: d.attrs?.mount ?? d.name, device: d.attrs?.device ?? d.name });
+        }
       }
       for (const m of ms) {
         if (m.value === null || m.value === undefined) continue;
@@ -172,7 +209,14 @@ function parseSnapshot(raw: string): Snapshot | null {
         else if (id.endsWith(':util') && id.includes(':cpu:')) cpuUtil = m.value;
         else if (id.endsWith(':util') && id.includes(':gpu:')) gpuUtil = m.value;
         else if (id.includes(':memory:') && (id.endsWith(':used_pct') || id.endsWith(':percent'))) memPct = m.value;
-        else if (id.includes('fan') || m.unit === 'rpm' || id.includes('pwm')) {
+        else if (id.includes(':fs:')) {
+          const devId = id.slice(0, id.lastIndexOf(':'));
+          const entry = fsMap.get(devId) ?? { mount: devId, device: devId };
+          if (id.endsWith(':used_bytes') || id.endsWith(':used')) entry.used = m.value;
+          if (id.endsWith(':total_bytes') || id.endsWith(':total')) entry.total = m.value;
+          if (id.endsWith(':used_pct') || id.endsWith(':percent')) entry.pct = m.value;
+          fsMap.set(devId, entry);
+        } else if (id.includes('fan') || m.unit === 'rpm' || id.includes('pwm')) {
           const base = id.replace(/:(rpm|pwm|duty|speed).*$/, '').replace(/_(rpm|pwm|duty)$/, '');
           const cur = fansMap.get(base) ?? { label: name, rpm: null, pwm: null };
           if (m.unit === 'rpm' || id.includes('rpm')) cur.rpm = m.value;
@@ -184,22 +228,40 @@ function parseSnapshot(raw: string): Snapshot | null {
           if ((id.includes('cpu') || id.includes('tctl') || id.includes('coretemp')) && cpuTemp === null) cpuTemp = m.value;
         }
       }
-      return { kernel, os, cpuModel, cpuUtil, cpuTemp, gpuUtil, gpuTemp, memPct, coreUtils, fans: Array.from(fansMap.values()), temps: temps.slice(0, 14) };
+
+      const volumes: FsVolume[] = Array.from(fsMap.values())
+        .filter((f) => f.pct !== undefined || (f.used !== undefined && f.total))
+        .map((f) => {
+          const pct = f.pct ?? (f.total ? ((f.used ?? 0) / f.total) * 100 : 0);
+          const gb = (b?: number) => (b ? `${(b / 1073741824).toFixed(1)} GiB` : '—');
+          return { mount: f.mount, device: f.device, usedPct: Math.round(pct), usedText: gb(f.used), totalText: gb(f.total) };
+        });
+
+      return { kernel, os, cpuModel, cpuUtil, cpuTemp, gpuUtil, gpuTemp, memPct, coreUtils, fans: Array.from(fansMap.values()), temps: temps.slice(0, 14), volumes };
     } catch {}
   }
 
-  // Raw CLI output parser (uname, sensors, nvidia-smi, PowerShell, sysctl)
+  // Raw CLI output parser (df -h, uname, sensors, nvidia-smi, PowerShell)
   let kernel = '—', os = '—', cpuModel = '—';
   let cpuUtil: number | null = null, cpuTemp: number | null = null;
   let gpuUtil: number | null = null, gpuTemp: number | null = null;
   const fans: { label: string; rpm: number | null; pwm: number | null }[] = [];
   const temps: { label: string; celsius: number }[] = [];
+  const volumes: FsVolume[] = [];
 
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     if (/^(Linux|Darwin)\s+\S+/.test(line)) kernel = line.split(/\s+/).slice(0, 3).join(' ');
     else if (/^\d+\.\d+\.\d+-\S+/.test(line) && kernel === '—') kernel = line;
+
+    // df -h line: /dev/nvme0n1p3  931G  278G  600G  32% /
+    const dfM = line.match(/^(\/dev\/\S+)\s+(\S+)\s+(\S+)\s+(?:\S+\s+)?(\d+)%\s+(\/\S*)$/);
+    if (dfM) {
+      volumes.push({ device: dfM[1], totalText: dfM[2], usedText: dfM[3], usedPct: Number(dfM[4]), mount: dfM[5] });
+      continue;
+    }
+
     const mod = line.match(/(?:Model name|Name)\s*[:=]\s*(.+)/i);
     if (mod && cpuModel === '—') cpuModel = mod[1].trim();
     const rpmM = line.match(/^([^:]+):\s*(\d+)\s*RPM/i);
@@ -218,7 +280,7 @@ function parseSnapshot(raw: string): Snapshot | null {
       fans.push({ label: `${nvM[1].trim()} Fan`, rpm: null, pwm: Number(nvM[3]) });
     }
   }
-  return { kernel, os, cpuModel, cpuUtil, cpuTemp, gpuUtil, gpuTemp, memPct: null, coreUtils: [], fans, temps };
+  return { kernel, os, cpuModel, cpuUtil, cpuTemp, gpuUtil, gpuTemp, memPct: null, coreUtils: [], fans, temps, volumes };
 }
 
 export default function SysMonitorTool() {
@@ -230,7 +292,7 @@ export default function SysMonitorTool() {
   const [cores] = useState(() => navigator.hardwareConcurrency || 4);
   const [deviceMem] = useState(() => (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? null);
   const [gpu, setGpu] = useState({ vendor: '—', renderer: 'Detecting...', webgpu: '—' });
-  const [storage, setStorage] = useState({ pct: 0, text: '—' });
+  const [storage, setStorage] = useState({ pct: 0, usedMB: '0 MB', quotaGB: '—' });
   const [battery, setBattery] = useState<{ pct: number | null; text: string }>({ pct: null, text: 'AC / N/A' });
   const [netText, setNetText] = useState('Online');
   const [fps, setFps] = useState(60);
@@ -278,7 +340,7 @@ export default function SysMonitorTool() {
       .then((e) => {
         const u = e.usage ?? 0;
         const q = e.quota ?? 1;
-        setStorage({ pct: Math.round((u / q) * 100), text: `${(u / 1048576).toFixed(0)} MB / ${(q / 1073741824).toFixed(0)} GB` });
+        setStorage({ pct: Math.round((u / q) * 100), usedMB: `${(u / 1048576).toFixed(1)} MB`, quotaGB: `${(q / 1073741824).toFixed(1)} GB` });
       })
       .catch(() => {});
 
@@ -292,7 +354,6 @@ export default function SysMonitorTool() {
     }
   }, [profile.name]);
 
-  // Live TADashboard-style 60-second timeline
   useEffect(() => {
     let rafId = 0;
     let frames = 0;
@@ -338,7 +399,7 @@ export default function SysMonitorTool() {
         g.fill();
       };
 
-      plot(fpsHist, 144, '#0284c7', 'rgba(2, 132, 199, 0.10)');
+      plot(fpsHist, 144, '#0284c7', 'rgba(2, 132, 199, 0.12)');
       plot(lagHist, 50, '#d97706', 'rgba(217, 119, 6, 0.12)');
     };
 
@@ -378,7 +439,13 @@ export default function SysMonitorTool() {
   const cpuGaugeVal = snapshot?.cpuUtil ?? Math.min(100, lagMs * 2);
   const gpuGaugeVal = snapshot?.gpuUtil ?? Math.min(100, Math.round((fps / 120) * 100));
   const memGaugeVal = snapshot?.memPct ?? heap.pct ?? 0;
-  const fourthGaugeVal = osId === 'android' ? battery.pct ?? 0 : storage.pct;
+
+  const volumes: FsVolume[] =
+    snapshot && snapshot.volumes.length > 0
+      ? snapshot.volumes
+      : [{ mount: 'Browser Origin Quota', device: `${profile.name} Sandbox`, usedPct: storage.pct, usedText: storage.usedMB, totalText: storage.quotaGB }];
+
+  const avgStoragePct = Math.round(volumes.reduce((a, v) => a + v.usedPct, 0) / Math.max(1, volumes.length));
 
   const exportReport = () => {
     const blob = new Blob(
@@ -398,7 +465,7 @@ export default function SysMonitorTool() {
       {/* TADashboard-style single-platform host header */}
       <div className="tad-bar">
         <div className="tad-host-info">
-          <span className="tad-os-badge">{profile.name} Mode</span>
+          <span className="tad-os-badge">{profile.name}</span>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 15 }}>{profile.panelTitle}</div>
             <div className="tad-host-line">
@@ -422,13 +489,13 @@ export default function SysMonitorTool() {
             <span className="tad-dev">{snapshot?.cpuModel && snapshot.cpuModel !== '—' ? snapshot.cpuModel : `${cores} Threads`}</span>
           </div>
           <div>
-            <div className="tad-lbl">{snapshot?.cpuUtil !== null && snapshot?.cpuUtil !== undefined ? 'Utilization' : 'Thread Lag'}</div>
+            <div className="tad-lbl">{snapshot?.cpuUtil != null ? 'Utilization' : 'Thread Lag'}</div>
             <div className="tad-big">
-              {snapshot?.cpuUtil !== null && snapshot?.cpuUtil !== undefined ? snapshot.cpuUtil.toFixed(0) : lagMs}
-              <small>{snapshot?.cpuUtil !== null && snapshot?.cpuUtil !== undefined ? '%' : 'ms'}</small>
+              {snapshot?.cpuUtil != null ? snapshot.cpuUtil.toFixed(0) : lagMs}
+              <small>{snapshot?.cpuUtil != null ? '%' : 'ms'}</small>
             </div>
           </div>
-          <Gauge value={cpuGaugeVal} tone="cpu" />
+          <Gauge value={cpuGaugeVal} label={snapshot?.cpuUtil != null ? `${snapshot.cpuUtil.toFixed(0)}%` : `${cores}T`} tone="cpu" />
           <div className="tad-stats">
             <div className="tad-stat"><div className="tad-lbl">Threads</div><div className="v">{cores}</div></div>
             <div className="tad-stat"><div className="tad-lbl">Arch</div><div className="v">{arch.split(' · ')[0]}</div></div>
@@ -449,7 +516,7 @@ export default function SysMonitorTool() {
               <small>{snapshot?.gpuUtil != null ? '%' : 'fps'}</small>
             </div>
           </div>
-          <Gauge value={gpuGaugeVal} tone="gpu" />
+          <Gauge value={gpuGaugeVal} label={snapshot?.gpuUtil != null ? `${snapshot.gpuUtil.toFixed(0)}%` : `${fps}`} tone="gpu" />
           <div className="tad-stats">
             <div className="tad-stat"><div className="tad-lbl">WebGPU</div><div className="v">{gpu.webgpu}</div></div>
             <div className="tad-stat"><div className="tad-lbl">Temp</div><div className="v">{snapshot?.gpuTemp != null ? `${snapshot.gpuTemp.toFixed(0)}°C` : 'n/a'}</div></div>
@@ -470,7 +537,7 @@ export default function SysMonitorTool() {
               <small>%</small>
             </div>
           </div>
-          <Gauge value={memGaugeVal} tone="mem" />
+          <Gauge value={memGaugeVal} label={`${memGaugeVal}%`} tone="mem" />
           <div className="tad-stats">
             <div className="tad-stat"><div className="tad-lbl">Used</div><div className="v">{heap.used}</div></div>
             <div className="tad-stat"><div className="tad-lbl">Limit</div><div className="v">{heap.limit}</div></div>
@@ -478,24 +545,28 @@ export default function SysMonitorTool() {
           </div>
         </section>
 
-        {/* Tile 4: Platform-specific (Android = Battery & Thermal; Desktop = Display & Storage) */}
+        {/* Tile 4: Disk / Battery */}
         <section className="tad-panel tad-s3 tad-tile">
           <div className="tad-head">
-            <h3>{osId === 'android' ? 'Battery' : 'System'}</h3>
-            <span className="tad-dev">{osId === 'android' ? battery.text : `${window.screen.width}×${window.screen.height}`}</span>
+            <h3>{osId === 'android' ? 'Battery' : 'Storage'}</h3>
+            <span className="tad-dev">{osId === 'android' ? battery.text : `${volumes.length} volume(s)`}</span>
           </div>
           <div>
-            <div className="tad-lbl">{osId === 'android' ? 'Charge' : 'Quota Used'}</div>
+            <div className="tad-lbl">{osId === 'android' ? 'Charge' : 'Disk Used'}</div>
             <div className="tad-big">
-              {osId === 'android' ? (battery.pct ?? '—') : storage.pct}
+              {osId === 'android' ? (battery.pct ?? '—') : avgStoragePct}
               <small>%</small>
             </div>
           </div>
-          <Gauge value={fourthGaugeVal} tone="ok" />
+          <Gauge
+            value={osId === 'android' ? battery.pct ?? 0 : avgStoragePct}
+            label={`${osId === 'android' ? (battery.pct ?? 0) : avgStoragePct}%`}
+            tone="ok"
+          />
           <div className="tad-stats">
             <div className="tad-stat"><div className="tad-lbl">Net</div><div className="v">{netText.split(' · ')[0]}</div></div>
             <div className="tad-stat"><div className="tad-lbl">Power</div><div className="v">{battery.pct != null ? `${battery.pct}%` : 'AC'}</div></div>
-            <div className="tad-stat"><div className="tad-lbl">Screen</div><div className="v">{window.screen.width}p</div></div>
+            <div className="tad-stat"><div className="tad-lbl">Display</div><div className="v">{window.screen.width}p</div></div>
           </div>
         </section>
 
@@ -539,7 +610,35 @@ export default function SysMonitorTool() {
           </div>
         </section>
 
-        {/* Bottom Row: 6-col Read-Only Fans + 6-col Temperatures & Kernel */}
+        {/* Storage & Disk Management Panel (Read-Only, TADashboard Donut + Partition Bars) */}
+        <section className="tad-panel tad-s6">
+          <div className="tad-panel-h">
+            <h3>Storage &amp; Disks</h3>
+            <span className="tad-src">{profile.diskSource}</span>
+          </div>
+          <div className="tad-storage-grid">
+            <StorageDonut pct={avgStoragePct} caption="Used" />
+            <div className="tad-fs-list">
+              {volumes.map((v, i) => (
+                <div key={i} className="tad-fs-item">
+                  <div className="tad-fs-top">
+                    <strong>{v.mount}</strong>
+                    <span>{v.usedText} / {v.totalText} ({v.usedPct}%)</span>
+                  </div>
+                  <div className="tad-fs-bar">
+                    <i
+                      className={v.usedPct >= 90 ? 'crit' : v.usedPct >= 75 ? 'warn' : ''}
+                      style={{ width: `${Math.min(100, Math.max(2, v.usedPct))}%` }}
+                    />
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>{v.device}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Fans Panel (Read-Only, Spinning Rotors, Zero Controls) */}
         <section className="tad-panel tad-s6">
           <div className="tad-panel-h">
             <h3>Fans (Read-Only)</h3>
@@ -571,16 +670,17 @@ export default function SysMonitorTool() {
             <div className="tad-fan">
               <FanRotor rpm={null} pwm={null} />
               <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-                Browser sandbox hides raw fan RPM/PWM on <strong>{profile.name}</strong>. Import a read-only snapshot below to display live fan rotors &amp; speeds.
+                Browser sandbox hides raw fan RPM/PWM on <strong>{profile.name}</strong>. Import a read-only snapshot below to view live fan rotors &amp; speeds.
               </div>
               <span className="tad-tchip">n/a</span>
             </div>
           )}
         </section>
 
-        <section className="tad-panel tad-s6">
+        {/* Temperatures & Kernel Info */}
+        <section className="tad-panel tad-s12">
           <div className="tad-panel-h">
-            <h3>Temperatures &amp; Kernel</h3>
+            <h3>Temperatures &amp; Kernel Info</h3>
             <span className="tad-src">{snapshot?.kernel && snapshot.kernel !== '—' ? snapshot.kernel : osVer}</span>
           </div>
           {snapshot && snapshot.temps.length > 0 ? (
@@ -599,7 +699,7 @@ export default function SysMonitorTool() {
             <div className="tad-rows">
               <div className="tad-row"><span>OS / Platform</span><span className="tad-tchip">{osVer}</span></div>
               <div className="tad-row"><span>Architecture</span><span className="tad-tchip">{arch}</span></div>
-              <div className="tad-row"><span>Browser Storage</span><span className="tad-tchip">{storage.text}</span></div>
+              <div className="tad-row"><span>GPU (WebGL)</span><span className="tad-tchip">{gpu.renderer}</span></div>
               <div className="tad-row"><span>Network</span><span className="tad-tchip">{netText}</span></div>
             </div>
           )}
@@ -608,13 +708,13 @@ export default function SysMonitorTool() {
 
       {/* Single-platform collapsible read-only snapshot importer */}
       <details className="tad-details">
-        <summary>Import {profile.name} Kernel, Temperatures &amp; Fan Snapshot (Read-Only)</summary>
+        <summary>Import {profile.name} Disks, Kernel, Temperatures &amp; Fan Snapshot (Read-Only)</summary>
         <p style={{ margin: '10px 0 8px', fontSize: 13, color: 'var(--muted)' }}>{profile.probeHint}</p>
         <pre className="cmd-box" style={{ fontSize: 12, marginBottom: 10 }}>{profile.probeCmd}</pre>
         <textarea
           className="code-area"
           style={{ minHeight: 96, marginBottom: 8 }}
-          placeholder={`Paste ${profile.name} command output or tadashboard-probe --json...`}
+          placeholder={`Paste ${profile.name} command output (df -h, sensors, nvidia-smi) or tadashboard-probe --json...`}
           value={snapInput}
           onChange={(e) => {
             setSnapInput(e.target.value);
