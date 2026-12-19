@@ -226,10 +226,12 @@ code, pre { font-family: var(--font-mono); }
 }
 .tool-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .tool-icon {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 46px; height: 46px; border-radius: 13px;
-  background: color-mix(in srgb, var(--card-accent, var(--accent)) 13%, var(--surface));
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 50px; height: 50px; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent, var(--accent)) 18%, var(--surface)), color-mix(in srgb, var(--card-accent, var(--accent)) 8%, var(--surface)));
+  border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 28%, var(--line));
   color: var(--card-accent, var(--accent));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--card-accent, var(--accent)) 14%, transparent);
 }
 .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
 .badge-live { background: #dcfce7; color: #047857; }

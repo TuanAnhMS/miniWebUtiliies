@@ -130,7 +130,7 @@ export function Welcome({ locale }: { locale: string }) {
                 const m = getToolMeta(t, locale);
                 return (
                   <a key={s} className="recent-chip" href={routeUrl(locale, t.slug)}>
-                    <Icon name={t.icon} size={14} />
+                    <Icon name={t.slug} size={15} />
                     <span>{m.name}</span>
                   </a>
                 );
@@ -152,7 +152,7 @@ export function Welcome({ locale }: { locale: string }) {
                 >
                   <div className="tool-card-top">
                     <span className="tool-icon">
-                      <Icon name={t.icon} size={22} />
+                      <Icon name={t.slug} size={26} />
                     </span>
                     <span className="badge badge-live">{ui.liveBadge}</span>
                   </div>

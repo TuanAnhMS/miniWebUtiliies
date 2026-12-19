@@ -94,9 +94,14 @@ export function App() {
                 ← {ui.backHome}
               </a>
               <div className="tool-head">
-                <div>
-                  <h1>{meta.name}</h1>
-                  <p>{meta.shortDesc}</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <span className="tool-icon" style={{ '--card-accent': tool.accent } as React.CSSProperties}>
+                    <Icon name={tool.slug} size={26} />
+                  </span>
+                  <div>
+                    <h1>{meta.name}</h1>
+                    <p>{meta.shortDesc}</p>
+                  </div>
                 </div>
                 <span className="privacy-pill">
                   <Icon name="shield" size={14} /> {ui.privacyNote}
