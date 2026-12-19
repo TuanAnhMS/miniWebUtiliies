@@ -108,6 +108,39 @@ function makeTool(slug, category, icon, accent, names, descs, kwBase) {
 }
 
 export const EXTRA_TOOLS = [
+  // TADashboard-inspired Web System & Hardware Monitor (Read-Only, Linux/Windows/macOS/Android)
+  makeTool(
+    'sys', 'network', 'cpu', '#0284c7',
+    {
+      en: 'System & Hardware Monitor',
+      vi: 'Giám sát Phần cứng & Hệ thống',
+      es: 'Monitor de Sistema y Hardware',
+      zh: '系统与硬件监控（只读）',
+      ja: 'システム・ハードウェアモニター',
+      ko: '시스템 & 하드웨어 모니터',
+      fr: 'Moniteur Système & Matériel',
+      de: 'System- & Hardware-Monitor',
+      pt: 'Monitor de Sistema e Hardware',
+      hi: 'सिस्टम और हार्डवेयर मॉनिटर',
+      id: 'Monitor Sistem & Hardware',
+      ar: 'مراقب النظام والعتاد',
+    },
+    {
+      en: 'Read-only web task manager & hardware inspector for Linux, Windows, macOS & Android: CPU, GPU (WebGL/WebGPU), RAM, FPS, kernel, temperatures & fans (read-only).',
+      vi: 'Trình xem phần cứng & hệ thống chỉ đọc cho Linux, Windows, macOS & Android: CPU, GPU (WebGL/WebGPU), RAM, FPS, nhân kernel, nhiệt độ & quạt (không điều khiển).',
+      es: 'Monitor de hardware de solo lectura para Linux, Windows, macOS y Android: CPU, GPU, RAM, FPS, kernel, temperaturas y ventiladores.',
+      zh: '跨平台（Linux/Windows/macOS/Android）只读硬件与系统监控：CPU、GPU、内存、FPS、内核、温度与风扇转速（仅查看不控制）。',
+      ja: 'Linux/Windows/macOS/Android対応の読み取り専用ハードウェア監視：CPU・GPU・メモリ・FPS・カーネル・温度・ファン回転数。',
+      ko: 'Linux/Windows/macOS/Android용 읽기 전용 하드웨어 모니터: CPU, GPU, RAM, FPS, 커널, 온도 및 팬 정보.',
+      fr: 'Moniteur matériel en lecture seule (Linux, Windows, macOS, Android) : CPU, GPU, RAM, FPS, noyau, températures et ventilateurs.',
+      de: 'Schreibgeschützter Hardware-Monitor für Linux, Windows, macOS & Android: CPU, GPU, RAM, FPS, Kernel, Temperaturen & Lüfter.',
+      pt: 'Monitor de hardware somente leitura para Linux, Windows, macOS e Android: CPU, GPU, RAM, FPS, kernel, temperaturas e ventoinhas.',
+      hi: 'Linux, Windows, macOS और Android के लिए रीड-ओनली हार्डवेयर मॉनिटर: CPU, GPU, RAM, FPS, कर्नेल, तापमान और फैन।',
+      id: 'Monitor hardware baca-saja untuk Linux, Windows, macOS & Android: CPU, GPU, RAM, FPS, kernel, suhu & kipas.',
+      ar: 'مراقب عتاد ونظام للقراءة فقط لأنظمة Linux وWindows وmacOS وAndroid: المعالج، كرت الشاشة، الذاكرة، النواة، الحرارة والمراوح.',
+    },
+    'web task manager, hardware monitor, system info, gpu detector, fan rpm viewer, tadashboard web'
+  ),
   // Wave 2: Image, PDF, QR, Time, Password
   makeTool(
     'img', 'media', 'img', '#ec4899',

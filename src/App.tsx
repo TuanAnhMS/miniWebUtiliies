@@ -39,6 +39,7 @@ const TOOL_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentT
   md: lazy(() => import('./tools/MdTool')),
   unit: lazy(() => import('./tools/UnitTool')),
   expense: lazy(() => import('./tools/ExpenseTool')),
+  sys: lazy(() => import('./tools/SysMonitorTool')),
 };
 
 export function App() {
