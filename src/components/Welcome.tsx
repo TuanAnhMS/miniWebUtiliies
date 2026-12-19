@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CATEGORIES, getToolMeta, getUI, TOOLS, UPCOMING_TOOLS } from '../i18n/data.mjs';
+import { getRandomWish } from '../i18n/wishes';
 import { routeUrl } from '../router';
 import { Icon } from './Icons';
 
@@ -26,6 +27,11 @@ export function Welcome({ locale }: { locale: string }) {
   const ui = getUI(locale);
   const [activeCat, setActiveCat] = useState('all');
   const [query, setQuery] = useState('');
+  const [wish, setWish] = useState(() => getRandomWish(locale));
+
+  useEffect(() => {
+    setWish(getRandomWish(locale));
+  }, [locale]);
 
   const recentSlugs = useMemo(
     () => getRecentTools().filter((s) => TOOLS.some((t) => t.slug === s)),
@@ -69,7 +75,19 @@ export function Welcome({ locale }: { locale: string }) {
             <br />
             <span className="hero-highlight">{ui.heroHighlight}</span>
           </h1>
-          <p className="hero-sub">{ui.heroSub}</p>
+          <div className="wish-banner" role="status" aria-live="polite">
+            <span className="wish-icon" aria-hidden="true">{wish.icon}</span>
+            <p className="wish-text">{wish.text}</p>
+            <button
+              type="button"
+              className="wish-refresh"
+              title="Another wish"
+              aria-label="Another wish"
+              onClick={() => setWish(getRandomWish(locale))}
+            >
+              ✨
+            </button>
+          </div>
 
           <div className="search-box">
             <span className="search-icon">
