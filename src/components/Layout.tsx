@@ -23,22 +23,23 @@ export function Header({ locale, slug }: { locale: string; slug: string }) {
       <div className="container header-inner">
         <a className="brand" href={routeUrl(locale, '')}>
           <span className="brand-mark" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 64 64">
+            <svg width="32" height="32" viewBox="0 0 64 64">
               <defs>
                 <linearGradient id="mwuBrand" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#0ea5e9" />
-                  <stop offset="1" stopColor="#6366f1" />
+                  <stop offset="0%" stopColor="#0ea5e9" />
+                  <stop offset="55%" stopColor="#4f46e5" />
+                  <stop offset="100%" stopColor="#7c3aed" />
+                </linearGradient>
+                <linearGradient id="mwuSpark" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#fef08a" />
+                  <stop offset="100%" stopColor="#34d399" />
                 </linearGradient>
               </defs>
-              <rect width="64" height="64" rx="16" fill="url(#mwuBrand)" />
-              <path
-                d="M16 42L24 22l8 14 8-14 8 20"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#mwuBrand)" />
+              <rect x="13" y="13" width="16" height="16" rx="4.5" fill="#ffffff" />
+              <rect x="13" y="35" width="16" height="16" rx="4.5" fill="#ffffff" fillOpacity="0.92" />
+              <rect x="35" y="35" width="16" height="16" rx="4.5" fill="#ffffff" fillOpacity="0.92" />
+              <path d="M43 10.5L45.7 18.3 53.5 21 45.7 23.7 43 31.5 40.3 23.7 32.5 21 40.3 18.3Z" fill="url(#mwuSpark)" />
             </svg>
           </span>
           <span className="brand-name">{SITE_NAME}</span>

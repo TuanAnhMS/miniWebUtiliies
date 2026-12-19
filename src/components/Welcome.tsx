@@ -141,7 +141,7 @@ export function Welcome({ locale }: { locale: string }) {
                   <h3>{m.name}</h3>
                   <p>{m.shortDesc}</p>
                   <div className="tool-card-foot">
-                    <code className="slug-pill">/{t.slug}/</code>
+                    <span className="cat-tag">{ui[`cat_${t.category}`] ?? t.category}</span>
                     <span className="open-cta">{ui.openTool} →</span>
                   </div>
                 </a>
@@ -169,7 +169,7 @@ export function Welcome({ locale }: { locale: string }) {
                   <h3>{t.name}</h3>
                   <p>{t.desc}</p>
                   <div className="tool-card-foot">
-                    <code className="slug-pill">/{t.slug}/</code>
+                    <span className="cat-tag">{ui[`cat_${t.category}`] ?? t.category}</span>
                   </div>
                 </div>
               ))}

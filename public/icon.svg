@@ -1,10 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0ea5e9"/>
-      <stop offset="1" stop-color="#6366f1"/>
+    <linearGradient id="mwuBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="mwuSpark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#34d399"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <path d="M16 42L24 22l8 14 8-14 8 20" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#mwuBg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="2"/>
+  <!-- 3 crisp white bento utility tiles -->
+  <rect x="13" y="13" width="16" height="16" rx="4.5" fill="#ffffff"/>
+  <rect x="13" y="35" width="16" height="16" rx="4.5" fill="#ffffff" fill-opacity="0.92"/>
+  <rect x="35" y="35" width="16" height="16" rx="4.5" fill="#ffffff" fill-opacity="0.92"/>
+  <!-- Top-right glowing 4-point utility sparkle -->
+  <path d="M43 10.5 L45.7 18.3 L53.5 21 L45.7 23.7 L43 31.5 L40.3 23.7 L32.5 21 L40.3 18.3 Z" fill="url(#mwuSpark)"/>
 </svg>

@@ -220,6 +220,7 @@ code, pre { font-family: var(--font-mono); }
 .tool-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; flex: 1; }
 .tool-card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
 .slug-pill { background: var(--bg-2); border: 1px solid var(--line); padding: 3px 9px; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.cat-tag { font-size: 12px; font-weight: 600; color: var(--muted); }
 .open-cta { color: var(--card-accent, var(--accent)); font-weight: 700; }
 
 .tool-card-soon { opacity: 0.72; cursor: default; }
