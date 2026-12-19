@@ -1,17 +1,44 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { SITE_NAME } from './config';
 import { getToolMeta, getUI, LOCALES, TOOLS } from './i18n/data.mjs';
+import { CoffeeModal } from './components/Coffee';
 import { Icon } from './components/Icons';
 import { Footer, Header } from './components/Layout';
 import { AboutPage, recordRecentTool, Welcome } from './components/Welcome';
 import { parseRoute, routeUrl, startRouter } from './router';
 
+// All 30 tools are lazy-loaded into tiny per-tool chunks!
 const TOOL_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   mic: lazy(() => import('./tools/MicTool')),
   fft: lazy(() => import('./tools/FftTool')),
   json: lazy(() => import('./tools/JsonTool')),
   csv: lazy(() => import('./tools/CsvTool')),
   ffmpeg: lazy(() => import('./tools/FfmpegTool')),
+  img: lazy(() => import('./tools/ImgTool')),
+  pdf: lazy(() => import('./tools/PdfTool')),
+  qr: lazy(() => import('./tools/QrTool')),
+  time: lazy(() => import('./tools/TimeTool')),
+  pass: lazy(() => import('./tools/PassTool')),
+  regex: lazy(() => import('./tools/RegexTool')),
+  log: lazy(() => import('./tools/LogTool')),
+  jwt: lazy(() => import('./tools/JwtTool')),
+  diff: lazy(() => import('./tools/DiffTool')),
+  cron: lazy(() => import('./tools/CronTool')),
+  ip: lazy(() => import('./tools/IpTool')),
+  webrtc: lazy(() => import('./tools/WebrtcTool')),
+  sip: lazy(() => import('./tools/SipTool')),
+  speaker: lazy(() => import('./tools/SpeakerTool')),
+  tone: lazy(() => import('./tools/ToneTool')),
+  srt: lazy(() => import('./tools/SrtTool')),
+  audio: lazy(() => import('./tools/AudioTool')),
+  media: lazy(() => import('./tools/MediaTool')),
+  svg: lazy(() => import('./tools/SvgTool')),
+  color: lazy(() => import('./tools/ColorTool')),
+  sql: lazy(() => import('./tools/SqlTool')),
+  api: lazy(() => import('./tools/ApiTool')),
+  md: lazy(() => import('./tools/MdTool')),
+  unit: lazy(() => import('./tools/UnitTool')),
+  expense: lazy(() => import('./tools/ExpenseTool')),
 };
 
 export function App() {
@@ -118,6 +145,7 @@ export function App() {
         )}
       </main>
       <Footer locale={locale} slug={slug} />
+      <CoffeeModal locale={locale} />
     </>
   );
 }

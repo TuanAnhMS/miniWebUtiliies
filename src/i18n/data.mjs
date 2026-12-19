@@ -1,5 +1,6 @@
 // Single source of truth for locales, UI translations, tool catalog, and multilingual SEO metadata.
 // Imported by both the Vite frontend and scripts/prerender.mjs.
+import { EXTRA_TOOLS } from './extra-tools.mjs';
 
 export const LOCALES = [
   { code: 'en', name: 'English', native: 'English', dir: 'ltr', og: 'en_US' },
@@ -1066,31 +1067,11 @@ export const TOOLS = [
       },
     },
   },
+  ...EXTRA_TOOLS,
 ];
 
-// Roadmap tools shown on the welcome hub as "Coming Soon" (not indexed in sitemap until live).
-export const UPCOMING_TOOLS = [
-  { slug: 'img', category: 'media', icon: 'img', name: 'Image Toolbox', desc: 'Batch resize, compress, crop, convert PNG/JPG/WebP, strip EXIF.' },
-  { slug: 'pdf', category: 'media', icon: 'file', name: 'PDF Local Toolbox', desc: 'Merge, split, rotate, and reorder PDF pages 100% locally.' },
-  { slug: 'qr', category: 'media', icon: 'qr', name: 'QR Code Studio', desc: 'Generate URL, Wi-Fi, and vCard QR codes with SVG/PNG export.' },
-  { slug: 'time', category: 'daily', icon: 'clock', name: 'Time & Timestamp Toolbox', desc: 'Unix epoch, ISO 8601, multi-timezone planner, date calculator.' },
-  { slug: 'pass', category: 'daily', icon: 'lock', name: 'Password & Passphrase Gen', desc: 'Cryptographically secure local passwords & strength meter.' },
-  { slug: 'regex', category: 'dev', icon: 'code', name: 'Regex Playground', desc: 'Live highlights, capture groups, and plain-English explanation.' },
-  { slug: 'log', category: 'dev', icon: 'file', name: 'Log Analyzer', desc: 'Filter ERROR/WARN, highlight timestamps, group similar errors.' },
-  { slug: 'jwt', category: 'dev', icon: 'lock', name: 'JWT & Encoding Toolbox', desc: 'Decode JWTs, Base64/Hex/URL, SHA-256/512 hashes, UUIDs.' },
-  { slug: 'diff', category: 'dev', icon: 'code', name: 'Text & Code Diff Viewer', desc: 'Side-by-side and unified diff for code and config files.' },
-  { slug: 'cron', category: 'dev', icon: 'clock', name: 'Cron Expression Builder', desc: 'Visual cron builder with next 10 run timestamps.' },
-  { slug: 'ip', category: 'network', icon: 'net', name: 'IP & Subnet Calculator', desc: 'IPv4/IPv6 CIDR, subnet mask, host range, visual splitter.' },
-  { slug: 'webrtc', category: 'network', icon: 'net', name: 'WebRTC & ICE Tester', desc: 'Check STUN/TURN candidates, webcam FPS, mic loopback.' },
-  { slug: 'sip', category: 'network', icon: 'net', name: 'SIP / SDP / RTP Inspector', desc: 'Parse SDP codecs, ICE lines, and SIP call flow ladders.' },
-  { slug: 'speaker', category: 'audio', icon: 'wave', name: 'Speaker & Headphones Tester', desc: 'L/R channel check, 20 Hz–20 kHz sweep, bass & phase test.' },
-  { slug: 'tone', category: 'audio', icon: 'wave', name: 'Tone & Noise Generator', desc: 'Sine/square/sawtooth waves + white/pink/brown noise.' },
-  { slug: 'srt', category: 'audio', icon: 'film', name: 'Subtitle (SRT/VTT) Toolbox', desc: 'Time-shift sync, convert SRT ↔ VTT ↔ ASS, fix encoding.' },
-  { slug: 'svg', category: 'media', icon: 'img', name: 'SVG Optimizer & Icon Pack', desc: 'Optimize SVGs, preview at 16–512 px, export PNG/ICO packs.' },
-  { slug: 'color', category: 'media', icon: 'img', name: 'Color & CSS Palette Tool', desc: 'HEX/RGB/HSL/OKLCH converter and WCAG contrast checker.' },
-  { slug: 'expense', category: 'daily', icon: 'table', name: 'Simple Expense Tracker', desc: 'Offline-first budget tracker with charts & CSV export.' },
-  { slug: 'md', category: 'daily', icon: 'file', name: 'Markdown Editor & PDF', desc: 'Split-pane Markdown editor with clean print-to-PDF.' },
-];
+// All 30 planned web utility tools are now live!
+export const UPCOMING_TOOLS = [];
 
 export function getUI(locale) {
   return UI[locale] ?? UI.en;

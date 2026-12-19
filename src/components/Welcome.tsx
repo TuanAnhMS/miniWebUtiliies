@@ -151,29 +151,31 @@ export function Welcome({ locale }: { locale: string }) {
           {filteredLive.length === 0 && <p className="empty-msg">{ui.noResults}</p>}
         </section>
 
-        <section className="roadmap-section">
-          <div className="section-head">
-            <h2>{ui.roadmapTitle}</h2>
-            <p>{ui.roadmapSub}</p>
-          </div>
-          <div className="tools-grid upcoming-grid">
-            {filteredSoon.map((t) => (
-              <div key={t.slug} className="tool-card tool-card-soon">
-                <div className="tool-card-top">
-                  <span className="tool-icon">
-                    <Icon name={t.icon} size={20} />
-                  </span>
-                  <span className="badge badge-soon">{ui.soonBadge}</span>
+        {filteredSoon.length > 0 && (
+          <section className="roadmap-section">
+            <div className="section-head">
+              <h2>{ui.roadmapTitle}</h2>
+              <p>{ui.roadmapSub}</p>
+            </div>
+            <div className="tools-grid upcoming-grid">
+              {filteredSoon.map((t) => (
+                <div key={t.slug} className="tool-card tool-card-soon">
+                  <div className="tool-card-top">
+                    <span className="tool-icon">
+                      <Icon name={t.icon} size={20} />
+                    </span>
+                    <span className="badge badge-soon">{ui.soonBadge}</span>
+                  </div>
+                  <h3>{t.name}</h3>
+                  <p>{t.desc}</p>
+                  <div className="tool-card-foot">
+                    <code className="slug-pill">/{t.slug}/</code>
+                  </div>
                 </div>
-                <h3>{t.name}</h3>
-                <p>{t.desc}</p>
-                <div className="tool-card-foot">
-                  <code className="slug-pill">/{t.slug}/</code>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </>
   );
