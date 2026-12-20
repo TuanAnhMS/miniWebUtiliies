@@ -1,6 +1,7 @@
 // Single source of truth for locales, UI translations, tool catalog, and multilingual SEO metadata.
 // Imported by both the Vite frontend and scripts/prerender.mjs.
 import { EXTRA_TOOLS } from './extra-tools.mjs';
+import { TOOLS_100 } from './tools-100.mjs';
 
 export const LOCALES = [
   { code: 'en', name: 'English', native: 'English', dir: 'ltr', og: 'en_US' },
@@ -1383,9 +1384,10 @@ export const TOOLS = [
     },
   },
   ...EXTRA_TOOLS,
+  ...TOOLS_100,
 ];
 
-// All 30 planned web utility tools are now live!
+// All 131 web utility tools are now live!
 export const UPCOMING_TOOLS = [];
 
 export function getUI(locale) {

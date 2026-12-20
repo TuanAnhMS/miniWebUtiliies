@@ -42,6 +42,31 @@ const TOOL_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentT
   sys: lazy(() => import('./tools/SysMonitorTool')),
 };
 
+type PackComp = React.LazyExoticComponent<React.ComponentType<{ slug: string }>>;
+const TextPack = lazy(() => import('./tools/packs/TextPack'));
+const DevPack = lazy(() => import('./tools/packs/DevPack'));
+const SecPack = lazy(() => import('./tools/packs/SecPack'));
+const DesignPack = lazy(() => import('./tools/packs/DesignPack'));
+const AudioPack = lazy(() => import('./tools/packs/AudioPack'));
+const OfficePack = lazy(() => import('./tools/packs/OfficePack'));
+const MathPack = lazy(() => import('./tools/packs/MathPack'));
+const FinPack = lazy(() => import('./tools/packs/FinPack'));
+const NetPack = lazy(() => import('./tools/packs/NetPack'));
+const LifePack = lazy(() => import('./tools/packs/LifePack'));
+
+const PACK_MAP: Record<string, PackComp> = Object.fromEntries([
+  ...['wc', 'case', 'dedup', 'lorem', 'slug', 'find', 'clean', 'morse', 'fancy', 'read'].map((s) => [s, TextPack]),
+  ...['ts', 'yaml', 'xml', 'html', 'env', 'chmod', 'base', 'ascii', 'http', 'git'].map((s) => [s, DevPack]),
+  ...['totp', 'aes', 'hmac', 'cert', 'rsa', 'sri', 'checksum', 'redact', 'passcheck', 'csp'].map((s) => [s, SecPack]),
+  ...['crop', 'wm', 'meme', 'blur', 'exif', 'ico', 'shadow', 'grid', 'radius', 'sprite'].map((s) => [s, DesignPack]),
+  ...['rec', 'trim', 'bpm', 'metro', 'tuner', 'pitch', 'db', 'piano', 'vthumb', 'gif'].map((s) => [s, AudioPack]),
+  ...['img2pdf', 'pdf2img', 'pdfsign', 'pdfwm', 'pdfmeta', 'invoice', 'cv', 'mdtable', 'diffcsv', 'zip'].map((s) => [s, OfficePack]),
+  ...['sci', 'matrix', 'stats', 'pct', 'graph', 'ohm', 'raid', 'bitrate', 'prime', 'roman'].map((s) => [s, MathPack]),
+  ...['compound', 'loan', 'margin', 'rate', 'split', 'roi', 'salary', 'vat', 'discount', 'sub'].map((s) => [s, FinPack]),
+  ...['meta', 'robots', 'utm', 'ua', 'mime', 'port', 'mac', 'dns', 'ipv6', 'curl2code'].map((s) => [s, NetPack]),
+  ...['pomo', 'timer', 'todo', 'note', 'habit', 'wheel', 'dice', 'type', 'bmi', 'age'].map((s) => [s, LifePack]),
+]);
+
 export function App() {
   const [route, setRoute] = useState(() => parseRoute());
 
@@ -53,6 +78,7 @@ export function App() {
   const ui = getUI(locale);
   const tool = TOOLS.find((t) => t.slug === slug);
   const ToolComp = tool ? TOOL_COMPONENTS[tool.slug] : undefined;
+  const PackToolComp = tool ? PACK_MAP[tool.slug] : undefined;
 
   useEffect(() => {
     const loc = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
@@ -86,7 +112,7 @@ export function App() {
       <main id="main-content">
         {slug === '' && <Welcome locale={locale} />}
         {slug === 'about' && <AboutPage locale={locale} />}
-        {tool && ToolComp && (() => {
+        {tool && (ToolComp || PackToolComp) && (() => {
           const meta = getToolMeta(tool, locale);
           return (
             <div className="container tool-page">
@@ -109,7 +135,7 @@ export function App() {
               </div>
               <div className="workspace">
                 <Suspense fallback={<p className="status-msg">Loading...</p>}>
-                  <ToolComp />
+                  {ToolComp ? <ToolComp /> : PackToolComp ? <PackToolComp slug={tool.slug} /> : null}
                 </Suspense>
               </div>
               <div className="seo-sections">
